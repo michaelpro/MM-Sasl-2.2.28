@@ -57,11 +57,13 @@
 #include "auth_httpform.h"
 #endif
 #include "mysql_plugin.h"
+#include "auth_mm.h"
 /* END PUBLIC DEPENDENCIES */
 
 authmech_t mechanisms[] =
 { 
     {  "sql",	initialize_mysql_config, sql_auth },
+    {  "mm",	auth_mm_init, auth_mm },
 #ifdef AUTH_SASLDB
     {	"sasldb",	0,			auth_sasldb },
 #endif /* AUTH_SASLDB */
