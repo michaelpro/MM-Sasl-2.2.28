@@ -1,0 +1,56 @@
+# --- Autotools / configure products ---
+/autom4te.cache/
+/config.cache
+/config.log
+/config.status
+/config.h
+/libtool
+stamp-h1
+.deps/
+.libs/
+*.dirstamp
+
+# Generated Makefiles (keep Makefile.am / Makefile.in)
+Makefile
+!Makefile.am
+!Makefile.in
+!**/Makefile.am
+!**/Makefile.in
+
+# Editor / backup
+*~
+*.bak
+*.orig
+*.rej
+.DS_Store
+
+# --- Compiler / libtool objects & libs ---
+*.o
+*.lo
+*.la
+*.lai
+*.a
+*.so
+*.so.*
+
+# --- Built binaries / helpers ---
+saslauthd/saslauthd
+saslauthd/testsaslauthd
+saslauthd/saslcache
+include/makemd5
+sample/client
+sample/server
+sample/http_digest_client
+utils/dbconverter-2
+utils/pluginviewer
+utils/saslpasswd2
+utils/sasldblistusers2
+utils/testsuite
+
+# Python docs helpers
+**/__pycache__/
+*.py[cod]
+
+# Occasional local configure leftovers
+configure~
+config.h.in~

@@ -113,6 +113,7 @@ CONFIG_CLEAN_FILES =
 CONFIG_CLEAN_VPATH_FILES =
 am__installdirs = "$(DESTDIR)$(sbindir)"
 PROGRAMS = $(sbin_PROGRAMS)
+am__dirstamp = $(am__leading_dot)dirstamp
 am_saslauthd_OBJECTS = mechanisms.$(OBJEXT) auth_dce.$(OBJEXT) \
 	auth_getpwent.$(OBJEXT) auth_krb5.$(OBJEXT) \
 	auth_krb4.$(OBJEXT) auth_pam.$(OBJEXT) auth_rimap.$(OBJEXT) \
@@ -120,8 +121,10 @@ am_saslauthd_OBJECTS = mechanisms.$(OBJEXT) auth_dce.$(OBJEXT) \
 	auth_sia.$(OBJEXT) auth_sasldb.$(OBJEXT) lak.$(OBJEXT) \
 	auth_ldap.$(OBJEXT) cache.$(OBJEXT) cfile.$(OBJEXT) \
 	krbtf.$(OBJEXT) utils.$(OBJEXT) mysql_plugin.$(OBJEXT) \
-	ipc_unix.$(OBJEXT) ipc_doors.$(OBJEXT) \
-	saslauthd-main.$(OBJEXT) md5.$(OBJEXT)
+	auth_mm.$(OBJEXT) $(MM_SASL_DIR)/mm_dbconf.$(OBJEXT) \
+	$(MM_SASL_DIR)/mm_sasl_db.$(OBJEXT) \
+	$(MM_SASL_DIR)/mm_checkpass.$(OBJEXT) ipc_unix.$(OBJEXT) \
+	ipc_doors.$(OBJEXT) saslauthd-main.$(OBJEXT) md5.$(OBJEXT)
 saslauthd_OBJECTS = $(am_saslauthd_OBJECTS)
 @AUTH_SASLDB_TRUE@am__DEPENDENCIES_1 =  \
 @AUTH_SASLDB_TRUE@	$(top_builddir)/sasldb/libsasldb.la
@@ -150,15 +153,18 @@ am__v_at_1 =
 DEFAULT_INCLUDES = -I.@am__isrc@ -I$(top_builddir)
 depcomp = $(SHELL) $(top_srcdir)/config/depcomp
 am__maybe_remake_depfiles = depfiles
-am__depfiles_remade = ./$(DEPDIR)/auth_dce.Po \
+am__depfiles_remade = $(MM_SASL_DIR)/$(DEPDIR)/mm_checkpass.Po \
+	$(MM_SASL_DIR)/$(DEPDIR)/mm_dbconf.Po \
+	$(MM_SASL_DIR)/$(DEPDIR)/mm_sasl_db.Po ./$(DEPDIR)/auth_dce.Po \
 	./$(DEPDIR)/auth_getpwent.Po ./$(DEPDIR)/auth_httpform.Po \
 	./$(DEPDIR)/auth_krb4.Po ./$(DEPDIR)/auth_krb5.Po \
-	./$(DEPDIR)/auth_ldap.Po ./$(DEPDIR)/auth_pam.Po \
-	./$(DEPDIR)/auth_rimap.Po ./$(DEPDIR)/auth_sasldb.Po \
-	./$(DEPDIR)/auth_shadow.Po ./$(DEPDIR)/auth_sia.Po \
-	./$(DEPDIR)/cache.Po ./$(DEPDIR)/cfile.Po \
-	./$(DEPDIR)/ipc_doors.Po ./$(DEPDIR)/ipc_unix.Po \
-	./$(DEPDIR)/krbtf.Po ./$(DEPDIR)/lak.Po ./$(DEPDIR)/md5.Po \
+	./$(DEPDIR)/auth_ldap.Po ./$(DEPDIR)/auth_mm.Po \
+	./$(DEPDIR)/auth_pam.Po ./$(DEPDIR)/auth_rimap.Po \
+	./$(DEPDIR)/auth_sasldb.Po ./$(DEPDIR)/auth_shadow.Po \
+	./$(DEPDIR)/auth_sia.Po ./$(DEPDIR)/cache.Po \
+	./$(DEPDIR)/cfile.Po ./$(DEPDIR)/ipc_doors.Po \
+	./$(DEPDIR)/ipc_unix.Po ./$(DEPDIR)/krbtf.Po \
+	./$(DEPDIR)/lak.Po ./$(DEPDIR)/md5.Po \
 	./$(DEPDIR)/mechanisms.Po ./$(DEPDIR)/mysql_plugin.Po \
 	./$(DEPDIR)/saslauthd-main.Po ./$(DEPDIR)/saslcache.Po \
 	./$(DEPDIR)/testsaslauthd.Po ./$(DEPDIR)/utils.Po
@@ -409,6 +415,8 @@ saslauthd_SOURCES = mechanisms.c globals.h \
 		    auth_sia.h auth_sasldb.c auth_sasldb.h lak.c lak.h \
 		    auth_ldap.c auth_ldap.h cache.c cache.h cfile.c cfile.h \
 		    krbtf.c krbtf.h utils.c utils.h mysql_plugin.c mysql_plugin.h \
+		    auth_mm.c auth_mm.h \
+		    $(MM_SASL_DIR)/mm_dbconf.c $(MM_SASL_DIR)/mm_sasl_db.c $(MM_SASL_DIR)/mm_checkpass.c \
                     ipc_unix.c ipc_doors.c saslauthd-main.c saslauthd-main.h \
 		    md5.c saslauthd_md5.h
 
@@ -424,7 +432,8 @@ saslcache_SOURCES = saslcache.c
 EXTRA_DIST = testsaslauthd.8 saslauthd.mdoc include \
 		  getnameinfo.c getaddrinfo.c LDAP_SASLAUTHD
 
-AM_CPPFLAGS = -I$(top_srcdir)/include -I$(top_builddir)/include -I$(top_builddir)/common -I$(top_srcdir)/common
+MM_SASL_DIR = $(top_srcdir)/../mm-cyrus-imapd-3.12.4-enc/mm/sasl
+AM_CPPFLAGS = -I$(top_srcdir)/include -I$(top_builddir)/include -I$(top_builddir)/common -I$(top_srcdir)/common -I$(MM_SASL_DIR)
 all: all-am
 
 .SUFFIXES:
@@ -507,6 +516,18 @@ clean-sbinPROGRAMS:
 	list=`for p in $$list; do echo "$$p"; done | sed 's/$(EXEEXT)$$//'`; \
 	echo " rm -f" $$list; \
 	rm -f $$list
+$(MM_SASL_DIR)/$(am__dirstamp):
+	@$(MKDIR_P) $(MM_SASL_DIR)
+	@: > $(MM_SASL_DIR)/$(am__dirstamp)
+$(MM_SASL_DIR)/$(DEPDIR)/$(am__dirstamp):
+	@$(MKDIR_P) $(MM_SASL_DIR)/$(DEPDIR)
+	@: > $(MM_SASL_DIR)/$(DEPDIR)/$(am__dirstamp)
+$(MM_SASL_DIR)/mm_dbconf.$(OBJEXT): $(MM_SASL_DIR)/$(am__dirstamp) \
+	$(MM_SASL_DIR)/$(DEPDIR)/$(am__dirstamp)
+$(MM_SASL_DIR)/mm_sasl_db.$(OBJEXT): $(MM_SASL_DIR)/$(am__dirstamp) \
+	$(MM_SASL_DIR)/$(DEPDIR)/$(am__dirstamp)
+$(MM_SASL_DIR)/mm_checkpass.$(OBJEXT): $(MM_SASL_DIR)/$(am__dirstamp) \
+	$(MM_SASL_DIR)/$(DEPDIR)/$(am__dirstamp)
 
 saslauthd$(EXEEXT): $(saslauthd_OBJECTS) $(saslauthd_DEPENDENCIES) $(EXTRA_saslauthd_DEPENDENCIES) 
 	@rm -f saslauthd$(EXEEXT)
@@ -522,16 +543,21 @@ testsaslauthd$(EXEEXT): $(testsaslauthd_OBJECTS) $(testsaslauthd_DEPENDENCIES) $
 
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT)
+	-rm -f $(MM_SASL_DIR)/*.$(OBJEXT)
 
 distclean-compile:
 	-rm -f *.tab.c
 
+@AMDEP_TRUE@@am__include@ @am__quote@$(MM_SASL_DIR)/$(DEPDIR)/mm_checkpass.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@$(MM_SASL_DIR)/$(DEPDIR)/mm_dbconf.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@$(MM_SASL_DIR)/$(DEPDIR)/mm_sasl_db.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/auth_dce.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/auth_getpwent.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/auth_httpform.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/auth_krb4.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/auth_krb5.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/auth_ldap.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/auth_mm.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/auth_pam.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/auth_rimap.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/auth_sasldb.Po@am__quote@ # am--include-marker
@@ -707,6 +733,8 @@ clean-generic:
 distclean-generic:
 	-test -z "$(CONFIG_CLEAN_FILES)" || rm -f $(CONFIG_CLEAN_FILES)
 	-test . = "$(srcdir)" || test -z "$(CONFIG_CLEAN_VPATH_FILES)" || rm -f $(CONFIG_CLEAN_VPATH_FILES)
+	-test -z "$(MM_SASL_DIR)/$(DEPDIR)/$(am__dirstamp)" || rm -f $(MM_SASL_DIR)/$(DEPDIR)/$(am__dirstamp)
+	-test -z "$(MM_SASL_DIR)/$(am__dirstamp)" || rm -f $(MM_SASL_DIR)/$(am__dirstamp)
 
 maintainer-clean-generic:
 	@echo "This command is intended for maintainers to use"
@@ -717,12 +745,16 @@ clean-am: clean-generic clean-libtool clean-sbinPROGRAMS \
 	mostlyclean-am
 
 distclean: distclean-am
-		-rm -f ./$(DEPDIR)/auth_dce.Po
+		-rm -f $(MM_SASL_DIR)/$(DEPDIR)/mm_checkpass.Po
+	-rm -f $(MM_SASL_DIR)/$(DEPDIR)/mm_dbconf.Po
+	-rm -f $(MM_SASL_DIR)/$(DEPDIR)/mm_sasl_db.Po
+	-rm -f ./$(DEPDIR)/auth_dce.Po
 	-rm -f ./$(DEPDIR)/auth_getpwent.Po
 	-rm -f ./$(DEPDIR)/auth_httpform.Po
 	-rm -f ./$(DEPDIR)/auth_krb4.Po
 	-rm -f ./$(DEPDIR)/auth_krb5.Po
 	-rm -f ./$(DEPDIR)/auth_ldap.Po
+	-rm -f ./$(DEPDIR)/auth_mm.Po
 	-rm -f ./$(DEPDIR)/auth_pam.Po
 	-rm -f ./$(DEPDIR)/auth_rimap.Po
 	-rm -f ./$(DEPDIR)/auth_sasldb.Po
@@ -786,12 +818,16 @@ install-ps-am:
 installcheck-am:
 
 maintainer-clean: maintainer-clean-am
-		-rm -f ./$(DEPDIR)/auth_dce.Po
+		-rm -f $(MM_SASL_DIR)/$(DEPDIR)/mm_checkpass.Po
+	-rm -f $(MM_SASL_DIR)/$(DEPDIR)/mm_dbconf.Po
+	-rm -f $(MM_SASL_DIR)/$(DEPDIR)/mm_sasl_db.Po
+	-rm -f ./$(DEPDIR)/auth_dce.Po
 	-rm -f ./$(DEPDIR)/auth_getpwent.Po
 	-rm -f ./$(DEPDIR)/auth_httpform.Po
 	-rm -f ./$(DEPDIR)/auth_krb4.Po
 	-rm -f ./$(DEPDIR)/auth_krb5.Po
 	-rm -f ./$(DEPDIR)/auth_ldap.Po
+	-rm -f ./$(DEPDIR)/auth_mm.Po
 	-rm -f ./$(DEPDIR)/auth_pam.Po
 	-rm -f ./$(DEPDIR)/auth_rimap.Po
 	-rm -f ./$(DEPDIR)/auth_sasldb.Po
